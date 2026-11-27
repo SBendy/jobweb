@@ -3,8 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // Start fresh visits and reloads at the top; preserve anchors and Back/Forward.
+        (() => {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (location.hash || (navigation && navigation.type === 'back_forward')) {
+                if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+                return;
+            }
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            const scrollToStart = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            scrollToStart();
+            let interacted = false;
+            const markInteraction = () => { interacted = true; };
+            ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((type) => {
+                window.addEventListener(type, markInteraction, { once: true, passive: true });
+            });
+            window.addEventListener('pageshow', (event) => {
+                if (!event.persisted && !interacted && !location.hash) scrollToStart();
+            });
+        })();
+    </script>
     <title>CapService - Автосервис премиум класса</title>
-    <link rel="stylesheet" href="styles.css?v=20261110-motion">
+    <link rel="stylesheet" href="styles.css?v=20261127-blends">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,7 +74,7 @@
             <div class="offers-grid">
                 <div class="offer-card fade-in" data-catalog="service" data-catalog-slug="maintenance" data-detail-url="pages/service-maintenance.html" role="link" tabindex="0">
                     <div class="offer-image">
-                        <img src="content/services/maintenance/assets/cover.jpg" alt="Сход-развал" class="offer-img" loading="lazy">
+                        <img src="content/services/maintenance/assets/work.jpg" alt="Мастер работает с автомобилем в сервисе" class="offer-img" loading="lazy">
                     </div>
                     <div class="offer-content">
                         <h3 class="offer-title">Сход-развал</h3>
@@ -62,7 +83,7 @@
                 </div>
                 <div class="offer-card fade-in" data-catalog="service" data-catalog-slug="diagnostics" data-detail-url="pages/service-diagnostics.html" role="link" tabindex="0">
                     <div class="offer-image">
-                        <img src="content/services/diagnostics/assets/cover.jpg" alt="Шиномонтаж" class="offer-img" loading="lazy">
+                        <img src="content/services/diagnostics/assets/work.jpg" alt="Мастер с колесом возле автомобиля" class="offer-img" loading="lazy">
                     </div>
                     <div class="offer-content">
                         <h3 class="offer-title">Шиномонтаж</h3>
@@ -71,7 +92,7 @@
                 </div>
                 <div class="offer-card fade-in" data-catalog="service" data-catalog-slug="repair" data-detail-url="pages/service-repair.html" role="link" tabindex="0">
                     <div class="offer-image">
-                        <img src="content/services/repair/assets/cover.jpg" alt="Слесарные и кузовные работы любой сложности" class="offer-img" loading="lazy">
+                        <img src="content/services/repair/assets/work.jpg" alt="Мастера обслуживают автомобиль" class="offer-img" loading="lazy">
                     </div>
                     <div class="offer-content">
                         <h3 class="offer-title">Слесарные и кузовные работы любой сложности</h3>
@@ -145,10 +166,9 @@
                             <div class="contact-card-icon" aria-hidden="true">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="currentColor"/></svg>
                             </div>
-                            <h3 class="contact-card-label">Почта и сайт</h3>
+                            <h3 class="contact-card-label">Почта</h3>
                             <p class="contact-card-value">
-                                <a href="mailto:info@capservice.ru" class="contact-link">info@capservice.ru</a><br>
-                                <a href="https://capservice.ru" class="contact-link">capservice.ru</a>
+                                <a href="mailto:info@capservice.ru" class="contact-link">info@capservice.ru</a>
                             </p>
                         </article>
                         <article class="contact-card">
@@ -226,22 +246,16 @@
                         <h4 class="footer-title">Клиентам</h4>
                         <ul class="footer-links">
                             <li><a href="index.html#offers">Спецпредложения</a></li>
-                            <li><a href="#">Прайс-лист</a></li>
-                            <li><a href="#">Отзывы</a></li>
+                            <li><a href="https://yandex.ru/maps/org/capservice/232191812456/reviews/" id="reviewsBtn" aria-haspopup="dialog" aria-controls="reviewsDialog">Отзывы</a></li>
                         </ul>
                     </div>
                     <div class="footer-column">
                         <h4 class="footer-title">О компании</h4>
                         <ul class="footer-links">
-                            <li><a href="#">О нас</a></li>
                             <li><a href="index.html#about">Новости</a></li>
-                            <li><a href="#">Вакансии</a></li>
                             <li><a href="#clients">Контакты</a></li>
                         </ul>
                     </div>
-                </div>
-                <div class="footer-social">
-                    <a href="https://t.me/capserviceofficial" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="CapService в Telegram">TG</a>
                 </div>
             </div>
             <div class="footer-bottom">
@@ -260,6 +274,26 @@
         </div>
         <button class="btn btn-primary btn-small" data-promo-detail data-detail-url="pages/offer-to-20.html">Подробнее</button>
     </div>
+
+    <!-- Reviews load from Yandex only when this dialog is opened. -->
+    <dialog class="reviews-dialog" id="reviewsDialog" aria-labelledby="reviewsTitle" aria-describedby="reviewsIntro">
+        <div class="reviews-shell">
+            <header class="reviews-heading">
+                <span class="reviews-eyebrow">ВАШЕ МНЕНИЕ ВАЖНО</span>
+                <h2 id="reviewsTitle">Отзывы о CapService</h2>
+                <p id="reviewsIntro">Впечатления наших клиентов на Яндекс.Картах</p>
+                <button class="reviews-close" id="reviewsClose" type="button" aria-label="Закрыть отзывы" autofocus>×</button>
+            </header>
+            <p class="reviews-status" id="reviewsStatus" role="status">Загружаем отзывы из Яндекс.Карт…</p>
+            <div class="reviews-frame-wrap">
+                <iframe id="reviewsFrame" class="reviews-frame" data-src="https://yandex.ru/maps-reviews-widget/232191812456?comments" title="Отзывы клиентов CapService на Яндекс.Картах" width="700" height="520"></iframe>
+            </div>
+            <footer class="reviews-footer">
+                <p>Если виджет не отображается, откройте отзывы в Яндекс.Картах.</p>
+                <a class="btn btn-primary" href="https://yandex.ru/maps/org/capservice/232191812456/reviews/" target="_blank" rel="noopener noreferrer">Все отзывы на Яндекс.Картах ↗</a>
+            </footer>
+        </div>
+    </dialog>
 
     <!-- Contacts Modal -->
     <div class="modal-overlay" id="contactsModal">
@@ -281,10 +315,6 @@
                     <li class="modal-contact-row">
                         <span class="modal-contact-key">Почта</span>
                         <a href="mailto:info@capservice.ru" class="modal-contact-val modal-contact-val--link">info@capservice.ru</a>
-                    </li>
-                    <li class="modal-contact-row">
-                        <span class="modal-contact-key">Сайт</span>
-                        <a href="https://capservice.ru" class="modal-contact-val modal-contact-val--link">capservice.ru</a>
                     </li>
                     <li class="modal-contact-row">
                         <span class="modal-contact-key">Режим</span>
@@ -316,8 +346,8 @@
         </div>
     </div>
 
-    <script src="home-content.js?v=20261110-motion"></script>
-    <script src="app.js?v=20261110-motion"></script>
+    <script src="home-content.js?v=20261127-reviews"></script>
+    <script src="app.js?v=20261127-reviews"></script>
 </body>
 </html>
 

@@ -82,6 +82,60 @@ if (modalClose && contactsModal) {
     });
 }
 
+// Native dialog provides keyboard focus containment and Escape handling.
+const reviewsBtn = document.getElementById('reviewsBtn');
+const reviewsDialog = document.getElementById('reviewsDialog');
+const reviewsClose = document.getElementById('reviewsClose');
+const reviewsFrame = document.getElementById('reviewsFrame');
+const reviewsStatus = document.getElementById('reviewsStatus');
+let reviewsPreviousOverflow = '';
+let reviewsLoadingTimer;
+let reviewsLoaded = false;
+let reviewsReturnFocus;
+
+if (reviewsBtn && reviewsDialog && reviewsClose && reviewsFrame && reviewsStatus) {
+    reviewsFrame.addEventListener('load', () => {
+        // Ignore the initial empty about:blank document.
+        if (!reviewsFrame.hasAttribute('src')) return;
+        reviewsLoaded = true;
+        clearTimeout(reviewsLoadingTimer);
+        reviewsStatus.textContent = 'Отзывы предоставлены Яндекс.Картами';
+        reviewsStatus.classList.remove('is-loading');
+    });
+    reviewsBtn.addEventListener('click', (event) => {
+        // Keep the direct link usable in old browsers and in a new tab.
+        if (typeof reviewsDialog.showModal !== 'function' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (reviewsDialog.open) return;
+        reviewsReturnFocus = document.activeElement;
+        reviewsPreviousOverflow = document.body.style.overflow;
+        reviewsDialog.showModal();
+        document.body.style.overflow = 'hidden';
+        if (!reviewsFrame.hasAttribute('src')) {
+            reviewsStatus.classList.add('is-loading');
+            reviewsFrame.src = reviewsFrame.dataset.src;
+        }
+        if (!reviewsLoaded) {
+            clearTimeout(reviewsLoadingTimer);
+            reviewsLoadingTimer = setTimeout(() => {
+                reviewsStatus.textContent = 'Загрузка занимает больше времени. Можно открыть отзывы по ссылке ниже.';
+                reviewsStatus.classList.remove('is-loading');
+            }, 12000);
+        }
+    });
+    reviewsClose.addEventListener('click', () => reviewsDialog.close());
+    reviewsDialog.addEventListener('click', (event) => {
+        if (event.target !== reviewsDialog) return;
+        const bounds = reviewsDialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) reviewsDialog.close();
+    });
+    reviewsDialog.addEventListener('close', () => {
+        clearTimeout(reviewsLoadingTimer);
+        document.body.style.overflow = reviewsPreviousOverflow;
+        if (reviewsReturnFocus && reviewsReturnFocus.isConnected) reviewsReturnFocus.focus({ preventScroll: true });
+    });
+}
+
 // Reveal each block once, when it enters the viewport.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileRevealElements = document.querySelectorAll(
